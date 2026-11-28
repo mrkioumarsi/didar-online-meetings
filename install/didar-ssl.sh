@@ -265,24 +265,70 @@ if [ "$MODE" = "manual" ]; then
  exit 0
 fi
 
+prefer_ipv4(){
+ local f=/etc/gai.conf
+ touch "$f"
+ if grep -Eq '^[[:space:]]*precedence[[:space:]]+::ffff:0:0/96' "$f"; then
+  return 0
+ fi
+ printf '\nprecedence ::ffff:0:0/96  100\n' >> "$f"
+}
+
+write_acme_py(){
+ install -d -m 755 /etc/didar/py
+ cat > /etc/didar/py/sitecustomize.py <<'PY'
+import socket
+_ga = socket.getaddrinfo
+def getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    if family == 0:
+        try:
+            return _ga(host, port, socket.AF_INET, type, proto, flags)
+        except OSError:
+            pass
+    return _ga(host, port, family, type, proto, flags)
+socket.getaddrinfo = getaddrinfo
+try:
+    from requests.sessions import Session as _S
+    _orig = _S.request
+    def _request(self, method, url, **kw):
+        t = kw.get("timeout", 120)
+        if t is None or (isinstance(t, (int, float)) and t < 120):
+            kw["timeout"] = 120
+        return _orig(self, method, url, **kw)
+    _S.request = _request
+except Exception:
+    pass
+PY
+ chmod 644 /etc/didar/py/sitecustomize.py
+}
+
 if [ "$MODE" = "auto" ]; then
- c=""
- k=""
- if [ -f "$AUTO" ]; then
-  c="$(sed -n 's/^cert=//p' "$AUTO" | head -1 | tr -d '\r')"
-  k="$(sed -n 's/^key=//p' "$AUTO" | head -1 | tr -d '\r')"
- fi
- if [ ! -f "${c:-}" ] || [ ! -f "${k:-}" ]; then
-  DOM=""
-  if [ -f /etc/didar/domain ]; then DOM="$(tr -d '\r\n' < /etc/didar/domain)"; fi
-  c="/etc/letsencrypt/live/${DOM}/fullchain.pem"
-  k="/etc/letsencrypt/live/${DOM}/privkey.pem"
- fi
- if [ ! -f "$c" ] || [ ! -f "$k" ]; then echo "keep"; exit 2; fi
+ DOM=""
+ if [ -f /etc/didar/domain ]; then DOM="$(tr -d '\r\n' < /etc/didar/domain)"; fi
+ if ! printf '%s' "$DOM" | grep -Eq '^[A-Za-z0-9.-]{1,253}$'; then echo "keep"; exit 2; fi
+ EMAIL=""
+ if [ -f /etc/didar/email ]; then EMAIL="$(tr -d '\r\n' < /etc/didar/email)"; fi
+ if ! printf '%s' "$EMAIL" | grep -Eq '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'; then echo "keep"; exit 2; fi
+ prefer_ipv4
+ write_acme_py
+ install -d -m 755 /var/www/certbot
+ umask 022
+ set +e
+ PYTHONPATH="/etc/didar/py${PYTHONPATH:+:$PYTHONPATH}" certbot certonly --webroot -w /var/www/certbot -d "$DOM" --email "$EMAIL" --agree-tos --non-interactive --keep-until-expiring
+ cb=$?
+ set -e
+ umask 077
+ c="/etc/letsencrypt/live/${DOM}/fullchain.pem"
+ k="/etc/letsencrypt/live/${DOM}/privkey.pem"
+ if [ "$cb" -ne 0 ] || [ ! -f "$c" ] || [ ! -f "$k" ]; then echo "keep"; exit 2; fi
  openssl x509 -in "$c" -noout >/dev/null 2>&1 || { echo "keep"; exit 2; }
  openssl pkey -in "$k" -noout >/dev/null 2>&1 || { echo "keep"; exit 2; }
- point_nginx "$c" "$k"
- if ! nginx -t >/dev/null 2>&1; then restore_site; echo "nginx"; exit 1; fi
+ if grep -Eq '^[[:space:]]*ssl_certificate[[:space:]]' "$SITE"; then
+  point_nginx "$c" "$k"
+ else
+  write_https_conf "$c" "$k"
+ fi
+ if ! nginx -t >/dev/null 2>&1; then restore_site; echo "keep"; exit 2; fi
  rm -f "$SITE.didar-bak"
  printf 'auto\n' > "$MODEFILE"
  chmod 644 "$MODEFILE"
@@ -290,7 +336,7 @@ if [ "$MODE" = "auto" ]; then
  apply_turn "$c" "$k"
  case "$c" in
   /etc/didar/ssl/*) ;;
-  *) rm -f /etc/didar/ssl/fullchain.pem /etc/didar/ssl/privkey.pem; rmdir /etc/didar/ssl 2>/dev/null || true;;
+  *) rm -f /etc/didar/ssl/fullchain.pem /etc/didar/ssl/privkey.pem || true; rmdir /etc/didar/ssl 2>/dev/null || true;;
  esac
  write_hook
  restart_web

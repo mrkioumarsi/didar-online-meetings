@@ -697,9 +697,9 @@ function ssl_prefer_https(){
  if($turn!==''&&!str_contains($turn,'turns:')) q("REPLACE INTO settings VALUES('turn_url',?)",[rtrim($turn,',').','.$bit]);
 }
 function ssl_apply(){
- @set_time_limit(60);
  if(!is_executable('/usr/local/sbin/didar-ssl')||!didar_fn('exec')) fail(t('ssl.perm'));
  $mode=(($_POST['mode']??'')==='manual')?'manual':'auto';
+ @set_time_limit($mode==='auto'?280:60);
  $dir='';
  try{
   if($mode==='manual'){
@@ -721,10 +721,9 @@ function ssl_apply(){
   $out=[];$code=1;
   exec($cmd.' 2>&1',$out,$code);
  }finally{if($dir!=='') ssl_stage_rm($dir);}
- if($code===2) fail(t('ssl.keep'));
  if($code!==0){
   if(function_exists('log_err')) log_err(new RuntimeException('ssl '.substr(implode(' ',$out),0,300)));
-  fail(t('ssl.bad'));
+  fail($mode==='auto'?t('ssl.keep'):t('ssl.bad'));
  }
  q("REPLACE INTO settings VALUES('ssl_mode',?)",[$mode]);
  ssl_prefer_https();

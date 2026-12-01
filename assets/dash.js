@@ -23,7 +23,7 @@ function modeUI(){const sfu=$('#smode').val()==='sfu';$('#lkbox').toggleClass('n
 function attendance(x){let rows=[],view='d';
  const ph=window.CAL==='jalali'?t('att.ph.j'):t('att.ph.g');
  const md=modal(`<h3>${t('att.title',{name:esc(x.name)})}</h3>
- <div class="afil"><div><label>${t('att.from')}</label><input id="af" dir="ltr" inputmode="numeric" placeholder="${ph}"></div><div><label>${t('att.to')}</label><input id="at" dir="ltr" inputmode="numeric" placeholder="${ph}"></div><button class="btn" id="ago">${t('att.show')}</button></div>
+ <div class="afil"><div><label>${t('att.from')}</label><input id="af" dir="ltr" inputmode="text" placeholder="${ph}"></div><div><label>${t('att.to')}</label><input id="at" dir="ltr" inputmode="text" placeholder="${ph}"></div><button class="btn" id="ago">${t('att.show')}</button></div>
  <div class="chips"><button data-r="0">${t('att.today')}</button><button data-r="7">${t('att.d7')}</button><button data-r="30">${t('att.d30')}</button><button data-r="m">${t('att.month')}</button><button data-r="all">${t('att.all')}</button></div>
  <div class="stats" id="ast"></div>
  <div class="inl" style="margin:10px 0;flex-wrap:wrap"><nav class="seg" style="margin:0"><button class="act" data-v="d">${t('att.detail')}</button><button data-v="s">${t('att.sum')}</button></nav><div class="gx"></div><input id="aq" placeholder="${t('att.search')}" style="max-width:190px"><button class="btn ghost sm" id="aex">${ic('down',16)}${t('att.export')}</button></div>

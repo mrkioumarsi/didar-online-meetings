@@ -138,12 +138,15 @@ $('#stest').click(function(){const el=$('#sres').text(t('net.testing'));post('ic
  if(types.has('relay'))el.text(t('net.turn_ok'));else if(types.has('srflx'))el.text(t('net.stun_ok'));else if(types.has('host'))el.text(t('net.host_only'));else el.text(t('net.fail'))})});
 let monT=0;
 function monOnce(){$.post('api.php?action=monitor',{},null,'json').done(r=>{
- const cell=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
- const cpu=r.cpu==null?(r.mem?t('mon.wait'):'—'):locn(r.cpu)+'%';
- const mem=r.mem?fmtB(r.mem.used)+' / '+fmtB(r.mem.total):'—';
- const bw=!r.bw?'—':(r.bw.wait?t('mon.wait'):'↓ '+fmtB(r.bw.rx)+'/s · ↑ '+fmtB(r.bw.tx)+'/s');
- const load=r.load==null?'—':locn(r.load);
- $('#monbox').html(cell(locn(r.online),t('mon.online'))+cell(locn(r.rooms),t('mon.rooms'))+cell(cpu,t('mon.cpu'))+cell(mem,t('mon.mem'))+cell(bw,t('mon.bw'))+cell(load,t('mon.load')));
+ const num=s=>`<b class="vl" dir="ltr">${s}</b>`;
+ const box=(icon,tone,label,body)=>`<div class="mstat ${tone}"><span class="mic">${ic(icon,18)}</span><div class="tx"><span class="lb">${label}</span>${body}</div></div>`;
+ const cpuBody=r.cpu==null?`<b class="vl">${r.mem?t('mon.wait'):'—'}</b>`:num(locn(r.cpu)+'%');
+ const memBody=r.mem?num(fmtB(r.mem.used))+`<span class="sub">${t('mon.of',{n:'<span dir="ltr">'+fmtB(r.mem.total)+'</span>'})}</span>`:'<b class="vl">—</b>';
+ let bwBody='<b class="vl">—</b>';
+ if(r.bw&&r.bw.wait)bwBody=`<b class="vl">${t('mon.wait')}</b>`;
+ else if(r.bw)bwBody=`<span class="pair"><span>${t('mon.down')}</span><b dir="ltr">${fmtB(r.bw.rx)}/s</b></span><span class="pair"><span>${t('mon.up')}</span><b dir="ltr">${fmtB(r.bw.tx)}/s</b></span>`;
+ const loadBody=r.load==null?'<b class="vl">—</b>':num(locn(r.load));
+ $('#monbox').html(box('users','g',t('mon.online'),num(locn(r.online)))+box('video','p',t('mon.rooms'),num(locn(r.rooms)))+box('cpu','a',t('mon.cpu'),cpuBody)+box('mem','p',t('mon.mem'),memBody)+box('wave','g',t('mon.bw'),bwBody)+box('gauge','a',t('mon.load'),loadBody));
  let note=!r.sys?t('mon.unavailable'):'';
  if(r.sys&&r.src==='wss')note=t('mon.wss');
  $('#monnote').text(note);

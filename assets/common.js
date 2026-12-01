@@ -29,7 +29,11 @@ video:'<polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="
 send:'<line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',x:'<line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>',
 sliders:'<line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="17" y2="17"/><circle cx="9" cy="7" r="2.5" fill="#fff"/><circle cx="15" cy="17" r="2.5" fill="#fff"/>',
 star:'<polygon points="12 2 15 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 9 8.3 12 2"/>',door:'<rect width="14" height="18" x="5" y="3" rx="2"/><circle cx="14" cy="12" r="1" fill="currentColor"/>',
-act:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'};
+act:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+cpu:'<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/>',
+mem:'<path d="M6 19v-2M10 19v-2M14 19v-2M18 19v-2"/><rect width="16" height="12" x="4" y="3" rx="2"/>',
+wave:'<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/>',
+gauge:'<path d="M12 14 16 8"/><path d="M4.5 16a9 9 0 1 1 15 0"/><path d="M3 16h18"/>'};
 $.ajaxSetup({beforeSend:function(xhr){if(window.CSRF)xhr.setRequestHeader('X-CSRF',window.CSRF)}});
 window.t=(k,v)=>{let s=(window.T&&T[k])||k;if(v)Object.keys(v).forEach(a=>{s=String(s).split('{'+a+'}').join(v[a])});return s};
 window.CAL=(window.M&&M.cal)||((window.M&&M.lang==='en')?'gregorian':'jalali');

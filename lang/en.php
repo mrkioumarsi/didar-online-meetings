@@ -174,6 +174,7 @@ return [
 'mon.unavailable'=>'CPU, memory, or bandwidth could not be read.',
 'mon.wait'=>'Measuring…',
 'mon.memline'=>'{used} of {total}',
+'mon.of'=>'of {n}',
 'bak.title'=>'Backup',
 'bak.sub'=>'A full copy of the database',
 'bak.btn'=>'Download database backup',

@@ -146,7 +146,7 @@ APPDIR="$(realpath "$APPDIR")"
 [ -f "$APPDIR/install/didar-ssl.sh" ] || fail "didar-ssl.sh not found"
 ORIG="$APPDIR"
 
-echo "Didar 1.1.3 installer 20261129-ssl"
+echo "Didar 1.1.4 installer 20261129-ip"
 
 [[ "$APPDIR" != *" "* ]] || fail "Application path cannot contain spaces"
 
@@ -165,6 +165,9 @@ fi
 if [ -z "$EMAIL" ] && [ -t 0 ]; then
     read -r -p "Certificate email: " EMAIL || true
 fi
+if [ "$NET" = "nat" ] && [ -z "$PUBLIC_IP" ] && [ -t 0 ]; then
+    read -r -p "Public IP (Enter = domain A record): " PUBLIC_IP || true
+fi
 if [ -z "$APP_LANG" ]; then
     if [ -t 0 ]; then
         read -r -p "Default language, en or fa [fa]: " APP_LANG || true
@@ -182,9 +185,6 @@ if [ -z "$ADMIN_NAME" ]; then
         read -r -p "Admin name [Admin]: " ADMIN_NAME || true
     fi
     [ -n "$ADMIN_NAME" ] || ADMIN_NAME=Admin
-fi
-if [ "$NET" = "nat" ] && [ -z "$PUBLIC_IP" ] && [ -t 0 ]; then
-    read -r -p "Public IP (Enter = domain A record): " PUBLIC_IP || true
 fi
 if [ -z "$ADMIN_PASS" ] && [ -t 0 ]; then
     while true; do

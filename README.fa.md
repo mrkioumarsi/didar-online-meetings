@@ -22,26 +22,26 @@
 نصب روی سروری که IP عمومی دارد.
 
 ```bash
-git clone --depth 1 --branch v1.1.3 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
+git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
 ```
 
 نصب روی سروری که پشت NAT است. پورت‌ها را به این ماشین فوروارد کنید.
 
 ```bash
-git clone --depth 1 --branch v1.1.3 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
+git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
 ```
 
-اولین خطی که چاپ می‌کند باید `Didar 1.1.3 installer 20261129-ssl` باشد. اگر نیست، پوشهٔ `didar` را پاک کنید و دستور را دوباره بزنید.
+اولین خطی که چاپ می‌کند باید `Didar 1.1.4 installer 20261129-ip` باشد. اگر نیست، پوشهٔ `didar` را پاک کنید و دستور را دوباره بزنید.
 
 اگر پارامتری از فهرست زیر در دستور نباشد، نصب‌کننده قبل از نصب هر ابزاری همان را می‌پرسد. در ترمینال، Enter مقدار داخل کروشه را می‌پذیرد.
 
 - `--domain meet.example.com` — نام سایت
 - `--email you@example.com` — ایمیل گواهی
+- `--public-ip 203.0.113.10` — برای nat، وقتی دامنه هنوز رکورد A ندارد
 - `--lang en` یا `--lang fa` — زبان پیش‌فرض. مقدار داخل کروشه `fa` است
 - `--admin-user admin` — نام کاربری پنل
 - `--admin-pass 'your-password'` — حداقل ۸ نویسه. Enter یک رمز می‌سازد
 - `--admin-name Admin` — نام همان حساب
-- `--public-ip 203.0.113.10` — برای nat، وقتی دامنه هنوز رکورد A ندارد
 - `--dir /path/to/didar` — وقتی پوشهٔ برنامه کنار اسکریپت پیدا نشود
 
 `--confirm-wipe` همهٔ پایگاه‌داده‌های MariaDB روی همین ماشین را پاک می‌کند. سایت‌های دیگر Nginx می‌مانند. فایروال فقط قانون جدید می‌گیرد. بدون این فلگ، اسکریپت صبر می‌کند تا `WIPE-DATABASES` را بنویسید.

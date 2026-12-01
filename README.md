@@ -22,26 +22,26 @@ The installer adds Nginx, MariaDB, PHP, Coturn, LiveKit, certbot, and ffmpeg. Ot
 Install on a server that has a public IP.
 
 ```bash
-git clone --depth 1 --branch v1.1.3 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
+git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
 ```
 
 Install on a server behind NAT. Forward the ports to this machine.
 
 ```bash
-git clone --depth 1 --branch v1.1.3 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
+git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
 ```
 
-The first line it prints must be `Didar 1.1.3 installer 20261129-ssl`. If that line is missing, delete the `didar` folder and run the command again.
+The first line it prints must be `Didar 1.1.4 installer 20261129-ip`. If that line is missing, delete the `didar` folder and run the command again.
 
 If a parameter below is left out, the installer asks for it before it installs any tool. On a terminal, Enter accepts the value in brackets.
 
 - `--domain meet.example.com` — the site name
 - `--email you@example.com` — the address for the certificate
+- `--public-ip 203.0.113.10` — for nat, when the domain has no A record yet
 - `--lang en` or `--lang fa` — the default language. The bracket value is `fa`
 - `--admin-user admin` — the panel username
 - `--admin-pass 'your-password'` — at least 8 characters. Enter creates one
 - `--admin-name Admin` — the name on that account
-- `--public-ip 203.0.113.10` — for nat, when the domain has no A record yet
 - `--dir /path/to/didar` — when the application folder is not next to the script
 
 `--confirm-wipe` erases every MariaDB database on this machine. Other Nginx sites stay. The firewall only gains rules. Without it, the script waits until you type `WIPE-DATABASES`.

@@ -161,7 +161,7 @@ return [
 'net.sfu'=>'Media server',
 'net.title'=>'Link status',
 'mon.title'=>'Server monitor',
-'mon.sub'=>'Online people come from this app. CPU, memory, and bandwidth are the whole machine, not this app alone.',
+'mon.sub'=>'System stability',
 'mon.wss'=>'CPU, memory, and bandwidth are read from the WSS server.',
 'mon.online'=>'Online',
 'mon.rooms'=>'Live rooms',

@@ -3,7 +3,7 @@ const post=(a,d)=>$.post('api.php?action='+a,d||{},null,'json').fail(x=>toast((x
 let tab='rooms';const isAd=()=>U&&U.role==='admin';
 const row=(title,desc,f,on,id)=>`<div class="sec setrow"><div><b>${title}</b><p class="mu">${desc}</p></div><label class="toggle"><span class="sw"><input type="checkbox" ${f?`data-f="${f}"`:`id="${id}"`} ${on?'checked':''}><i></i></span></label></div>`;
 const langSel=(id,cur)=>`<label>${t('profile.lang')}</label><select id="${id}">${(APP.langs||[]).map(l=>`<option value="${esc(l.id)}" ${l.id===cur?'selected':''}>${esc(l.name)}</option>`).join('')}</select>`;
-function init(){post('me').done(r=>{U=r.user;APP=r;if(!U){$('#login').removeAttr('hidden');return}$('#login').attr('hidden',true);$('#app').show();$('#un').html(avh(U,26)+'<span>'+esc(U.name)+'</span>');$('.adm').toggle(isAd());$('#mainnav').toggle(isAd());
+function init(){post('me').done(r=>{U=r.user;APP=r;if(!U){$('#login').removeAttr('hidden');return}$('#login').attr('hidden',true);$('#app').show();$('#un').html(avh(U,26)+'<span class="uname">'+esc(U.name)+'</span>');$('.adm').toggle(isAd());$('#mainnav').toggle(isAd());
  if(r.cal)window.CAL=r.cal;if(r.tz)window.TZ=r.tz;
  $('#sb').val(r.brand||'');$('#sd').val(r.domain||'');$('#sst').val(r.stun||'');$('#stu').val(r.turn_url||'');$('#stuu').val(r.turn_user||'');$('#stup').val(r.turn_pass||'');$('#stus').val(r.turn_secret||'');$('#sr').prop('checked',r.ice_relay=='1');$('#sq').val(r.quality||'mid');
  $('#smode').val(r.mode||'p2p');$('#slu').val(r.lk_url||'');$('#slk').val(r.lk_key||'');$('#sls').val(r.lk_secret||'');
@@ -116,8 +116,8 @@ function profile(){const usr=Object.assign({},U),md=modal(`<h3>${t('profile.titl
  ${langSel('plang',usr.lang||APP.lang||'')}
  <details class="mini"><summary>${t('profile.pass')}</summary><label>${t('profile.current')}</label><input id="pc" type="password" autocomplete="current-password" dir="ltr"><label>${t('profile.new',{n:locn(APP.pass_min||4)})}</label><input id="pw" type="password" autocomplete="new-password" dir="ltr"></details>
  <button class="btn block" id="psv">${t('profile.save')}</button></div>`);
- avatarBind(md,usr,1,()=>{U.avatar=usr.avatar;$('#un').html(avh(U,26)+'<span>'+esc(U.name)+'</span>')});
- md.find('#psv').click(()=>post('profile_save',{name:md.find('#pn').val(),bio:md.find('#pb').val(),lang:md.find('#plang').val(),current:md.find('#pc').val(),password:md.find('#pw').val()}).done(r=>{U.name=md.find('#pn').val().trim()||U.name;U.bio=md.find('#pb').val();U.lang=md.find('#plang').val();$('#un').html(avh(U,26)+'<span>'+esc(U.name)+'</span>');if(r.reload)location.reload();else{md.remove();toast(t('profile.saved'));if(tab=='users')users()}}))}
+ avatarBind(md,usr,1,()=>{U.avatar=usr.avatar;$('#un').html(avh(U,26)+'<span class="uname">'+esc(U.name)+'</span>')});
+ md.find('#psv').click(()=>post('profile_save',{name:md.find('#pn').val(),bio:md.find('#pb').val(),lang:md.find('#plang').val(),current:md.find('#pc').val(),password:md.find('#pw').val()}).done(r=>{U.name=md.find('#pn').val().trim()||U.name;U.bio=md.find('#pb').val();U.lang=md.find('#plang').val();$('#un').html(avh(U,26)+'<span class="uname">'+esc(U.name)+'</span>');if(r.reload)location.reload();else{md.remove();toast(t('profile.saved'));if(tab=='users')users()}}))}
 function userModal(id){post('user_get',{id}).done(r=>{const usr=r.user,self=U.id==usr.id;
  const md=modal(`<h3>${t('users.manage')}</h3>${avatarBox(usr)}
  <div class="sec"><label>${t('profile.name')}</label><input id="un2" value="${esc(usr.name)}"><label>${t('profile.bio')}</label><textarea id="ub" maxlength="200">${esc(usr.bio)}</textarea>
@@ -141,10 +141,10 @@ function monOnce(){$.post('api.php?action=monitor',{},null,'json').done(r=>{
  const num=s=>`<b class="vl" dir="ltr">${s}</b>`;
  const box=(icon,tone,label,body)=>`<div class="mstat ${tone}"><span class="mic">${ic(icon,18)}</span><div class="tx"><span class="lb">${label}</span>${body}</div></div>`;
  const cpuBody=r.cpu==null?`<b class="vl">${r.mem?t('mon.wait'):'—'}</b>`:num(locn(r.cpu)+'%');
- const memBody=r.mem?num(fmtB(r.mem.used))+`<span class="sub">${t('mon.of',{n:'<span dir="ltr">'+fmtB(r.mem.total)+'</span>'})}</span>`:'<b class="vl">—</b>';
+ const memBody=r.mem?`<span class="row">${num(fmtB(r.mem.used))}<span class="sub">${t('mon.of',{n:'<span dir="ltr">'+fmtB(r.mem.total)+'</span>'})}</span></span>`:'<b class="vl">—</b>';
  let bwBody='<b class="vl">—</b>';
  if(r.bw&&r.bw.wait)bwBody=`<b class="vl">${t('mon.wait')}</b>`;
- else if(r.bw)bwBody=`<span class="pair"><span>${t('mon.down')}</span><b dir="ltr">${fmtB(r.bw.rx)}/s</b></span><span class="pair"><span>${t('mon.up')}</span><b dir="ltr">${fmtB(r.bw.tx)}/s</b></span>`;
+ else if(r.bw)bwBody=`<span class="row"><span class="pair"><span>${t('mon.down')}</span><b dir="ltr">${fmtB(r.bw.rx)}/s</b></span><span class="pair"><span>${t('mon.up')}</span><b dir="ltr">${fmtB(r.bw.tx)}/s</b></span></span>`;
  const loadBody=r.load==null?'<b class="vl">—</b>':num(locn(r.load));
  $('#monbox').html(box('users','g',t('mon.online'),num(locn(r.online)))+box('video','p',t('mon.rooms'),num(locn(r.rooms)))+box('cpu','a',t('mon.cpu'),cpuBody)+box('mem','p',t('mon.mem'),memBody)+box('wave','g',t('mon.bw'),bwBody)+box('gauge','a',t('mon.load'),loadBody));
  let note=!r.sys?t('mon.unavailable'):'';

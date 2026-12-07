@@ -272,6 +272,7 @@ return [
 'room.cam.pick'=>'Which camera should be shared?',
 'room.cam.front'=>'Front camera',
 'room.cam.back'=>'Back camera',
+'room.cam.n'=>'Camera {n}',
 'room.screen'=>'Screen',
 'room.screen.stop'=>'Stop',
 'room.spk'=>'Speaker',

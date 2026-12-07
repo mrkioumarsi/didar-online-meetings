@@ -272,6 +272,7 @@ return [
 'room.cam.pick'=>'کدام دوربین پخش شود؟',
 'room.cam.front'=>'دوربین جلو',
 'room.cam.back'=>'دوربین پشت',
+'room.cam.n'=>'دوربین {n}',
 'room.screen'=>'دسکتاپ',
 'room.screen.stop'=>'توقف',
 'room.spk'=>'بلندگو',

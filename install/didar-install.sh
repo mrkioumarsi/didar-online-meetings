@@ -146,7 +146,7 @@ APPDIR="$(realpath "$APPDIR")"
 [ -f "$APPDIR/install/didar-ssl.sh" ] || fail "didar-ssl.sh not found"
 ORIG="$APPDIR"
 
-echo "Didar 1.1.4 installer 20261129-ip"
+echo "Didar 1.1.5 installer 20261129-cam"
 
 [[ "$APPDIR" != *" "* ]] || fail "Application path cannot contain spaces"
 

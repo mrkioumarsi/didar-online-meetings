@@ -22,16 +22,16 @@ The installer adds Nginx, MariaDB, PHP, Coturn, LiveKit, certbot, and ffmpeg. Ot
 Install on a server that has a public IP.
 
 ```bash
-git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
+git clone --depth 1 --branch v1.1.5 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
 ```
 
 Install on a server behind NAT. Forward the ports to this machine.
 
 ```bash
-git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
+git clone --depth 1 --branch v1.1.5 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
 ```
 
-The first line it prints must be `Didar 1.1.4 installer 20261129-ip`. If that line is missing, delete the `didar` folder and run the command again.
+The first line it prints must be `Didar 1.1.5 installer 20261129-cam`. If that line is missing, delete the `didar` folder and run the command again.
 
 If a parameter below is left out, the installer asks for it before it installs any tool. On a terminal, Enter accepts the value in brackets.
 

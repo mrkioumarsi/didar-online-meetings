@@ -22,16 +22,16 @@
 نصب روی سروری که IP عمومی دارد.
 
 ```bash
-git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
+git clone --depth 1 --branch v1.1.5 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net direct --confirm-wipe
 ```
 
 نصب روی سروری که پشت NAT است. پورت‌ها را به این ماشین فوروارد کنید.
 
 ```bash
-git clone --depth 1 --branch v1.1.4 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
+git clone --depth 1 --branch v1.1.5 https://github.com/mrkioumarsi/didar-online-meetings.git didar && sudo bash didar/install/didar-install.sh --net nat --confirm-wipe
 ```
 
-اولین خطی که چاپ می‌کند باید `Didar 1.1.4 installer 20261129-ip` باشد. اگر نیست، پوشهٔ `didar` را پاک کنید و دستور را دوباره بزنید.
+اولین خطی که چاپ می‌کند باید `Didar 1.1.5 installer 20261129-cam` باشد. اگر نیست، پوشهٔ `didar` را پاک کنید و دستور را دوباره بزنید.
 
 اگر پارامتری از فهرست زیر در دستور نباشد، نصب‌کننده قبل از نصب هر ابزاری همان را می‌پرسد. در ترمینال، Enter مقدار داخل کروشه را می‌پذیرد.
 

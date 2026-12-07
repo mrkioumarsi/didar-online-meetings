@@ -1,6 +1,15 @@
 <?php
 require 'config.php';
 function need_admin(){$u=user();if(!$u||$u['role']!=='admin')fail(t('err.forbidden'));return $u;}
+function part_pin(){
+ $pid=(int)($_POST['pid']??0);
+ if($pid<1)return;
+ if(!empty($_SESSION['p'][$pid])){part_remember($pid);return;}
+ if(part_known($pid)){$_SESSION['p'][$pid]=1;part_remember($pid);return;}
+ $row=q("SELECT user_id FROM participants WHERE id=?",[$pid])->fetch();
+ $u=user();
+ if($row&&$u&&$row['user_id']&&(int)$row['user_id']===(int)$u['id']){$_SESSION['p'][$pid]=1;part_remember($pid);}
+}
 function part(){
  $pid=(int)($_POST['pid']??0);
  if(empty($_SESSION['p'][$pid]))fail(t('err.session'));
@@ -149,6 +158,7 @@ function apply_lang($uid){
 $a=$_REQUEST['action']??'';
 $P=$_POST;
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&!csrf_ok())fail(t('err.csrf'));
+if(file_exists(__DIR__.'/storage/installed.lock')){try{part_pin();}catch(Throwable $e){}}
 if(!in_array($a,['login','logout','join','lang_pick'],true))session_write_close();
 try{
  if(file_exists(__DIR__.'/storage/installed.lock'))ensure_schema();
@@ -364,6 +374,7 @@ try{
   q("INSERT INTO participants(room_id,user_id,name,is_guest,can_mic,can_cam,can_screen,can_board,can_file,joined_at,last_seen) VALUES(?,?,?,?,?,?,?,?,?,NOW(),NOW())",array_merge([$r['id'],$u['id']??null,mb_substr($name,0,100),$u?0:1],$pm));
   $pid=(int)db()->lastInsertId();
   $_SESSION['p'][$pid]=1;
+  part_remember($pid);
   $mode=link_mode();
   $lk=null;
   if($mode==='sfu'){
@@ -377,7 +388,7 @@ try{
   $p=part();
   $rid=$p['room_id'];
   q("UPDATE participants SET last_seen=NOW(),left_at=NULL WHERE id=?",[$p['id']]);
-  q("UPDATE participants SET left_at=last_seen WHERE room_id=? AND left_at IS NULL AND last_seen<NOW()-INTERVAL 15 SECOND",[$rid]);
+  q("UPDATE participants SET left_at=last_seen WHERE room_id=? AND left_at IS NULL AND last_seen<NOW()-INTERVAL 50 SECOND",[$rid]);
   $parts=q("SELECT p.id,p.name,u.avatar av,p.mic_on,p.cam_on,p.screen_on,p.can_mic,p.can_cam,p.can_screen,p.can_board,p.can_file,p.is_guest,(u.role='admin' OR IFNULL(m.is_manager,0)=1) mgr FROM participants p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN room_members m ON m.room_id=p.room_id AND m.user_id=p.user_id WHERE p.room_id=? AND p.left_at IS NULL ORDER BY p.id",[$rid])->fetchAll();
   $sigs=q("SELECT id,from_pid,type,data FROM signals WHERE room_id=? AND id>? AND from_pid<>? AND (to_pid=? OR to_pid=0) ORDER BY id LIMIT 200",[$rid,(int)$P['sig'],$p['id'],$p['id']])->fetchAll();
   if(mt_rand(1,30)==1)q("DELETE FROM signals WHERE created<NOW()-INTERVAL 3 MINUTE");

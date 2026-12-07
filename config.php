@@ -16,8 +16,14 @@ ini_set('session.use_strict_mode','1');
 if(PHP_VERSION_ID>=70300)session_set_cookie_params(['lifetime'=>LOGIN_DAYS*86400,'path'=>'/','secure'=>$https,'httponly'=>true,'samesite'=>'Lax']);
 else session_set_cookie_params(LOGIN_DAYS*86400,'/','',$https,true);
 session_start();
-if(empty($_SESSION['csrf']))$_SESSION['csrf']=bin2hex(random_bytes(16));
+$dcsrf=$_COOKIE['dcsrf']??'';
+if(empty($_SESSION['csrf'])){
+ if(is_string($dcsrf)&&preg_match('/^[a-f0-9]{32}$/',$dcsrf))$_SESSION['csrf']=$dcsrf;
+ else $_SESSION['csrf']=bin2hex(random_bytes(16));
+}
 if(PHP_VERSION_ID>=70300)setcookie(session_name(),session_id(),['expires'=>time()+LOGIN_DAYS*86400,'path'=>'/','secure'=>$https,'httponly'=>true,'samesite'=>'Lax']);
+if(PHP_VERSION_ID>=70300)setcookie('dcsrf',$_SESSION['csrf'],['expires'=>time()+LOGIN_DAYS*86400,'path'=>'/','secure'=>$https,'httponly'=>true,'samesite'=>'Lax']);
+else setcookie('dcsrf',$_SESSION['csrf'],time()+LOGIN_DAYS*86400,'/','',$https,true);
 if(!headers_sent()){
  header('X-Frame-Options: SAMEORIGIN');
  header('X-Content-Type-Options: nosniff');
@@ -183,9 +189,43 @@ function lk_token($identity,$name,$room){
  return $head.'.'.$body.'.'.b64url(hash_hmac('sha256',$head.'.'.$body,$sec,true));
 }
 function link_mode(){return setting('link_mode')==='sfu'?'sfu':'p2p';}
+function didar_mac($msg){
+ global $C;
+ return hash_hmac('sha256',(string)$msg,(string)($C['db_pass']??'').'|'.(string)($C['db_name']??'').'|didar');
+}
+function part_known($pid){
+ $pid=(int)$pid;
+ if($pid<1)return false;
+ $raw=$_COOKIE['dpart']??'';
+ if(!is_string($raw)||$raw==='')return false;
+ foreach(explode(',',$raw) as $bit){
+  $pr=explode('.',$bit,2);
+  if(count($pr)===2&&(int)$pr[0]===$pid&&hash_equals(didar_mac('p'.$pid),$pr[1]))return true;
+ }
+ return false;
+}
+function part_remember($pid){
+ global $https;
+ $pid=(int)$pid;
+ if($pid<1)return;
+ $ids=[];
+ $raw=$_COOKIE['dpart']??'';
+ if(is_string($raw))foreach(explode(',',$raw) as $bit){$pr=explode('.',$bit,2);if(count($pr)===2&&part_known((int)$pr[0]))$ids[(int)$pr[0]]=1;}
+ $ids[$pid]=1;
+ if(count($ids)>8)$ids=array_slice($ids,-8,null,true);
+ $bits=[];
+ foreach(array_keys($ids) as $id)$bits[]=$id.'.'.didar_mac('p'.$id);
+ $v=implode(',',$bits);
+ if(PHP_VERSION_ID>=70300)setcookie('dpart',$v,['expires'=>time()+LOGIN_DAYS*86400,'path'=>'/','secure'=>$https,'httponly'=>true,'samesite'=>'Lax']);
+ else setcookie('dpart',$v,time()+LOGIN_DAYS*86400,'/','',$https,true);
+}
 function csrf_ok(){
  $sent=$_POST['csrf']??($_SERVER['HTTP_X_CSRF']??'');
- return is_string($sent)&&$sent!==''&&!empty($_SESSION['csrf'])&&hash_equals($_SESSION['csrf'],$sent);
+ $ck=$_COOKIE['dcsrf']??'';
+ if(!is_string($sent)||!preg_match('/^[a-f0-9]{32}$/',$sent))return false;
+ if(!empty($_SESSION['csrf'])&&hash_equals($_SESSION['csrf'],$sent))return true;
+ if(is_string($ck)&&hash_equals($ck,$sent)){$_SESSION['csrf']=$sent;return true;}
+ return false;
 }
 function log_err($e){
  $dir=__DIR__.'/storage';
